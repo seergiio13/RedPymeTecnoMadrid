@@ -4,7 +4,7 @@ Diseño, configuración y pruebas de la red de **TecnoMadrid S.L.**, una empresa
 
 El proyecto reúne en una sola red lo que he trabajado en **Planificación y Administración de Redes** de 1º de ASIR: VLANs, enrutamiento entre VLANs, OSPF, DHCP centralizado, NAT, servicios de red, wifi empresarial con RADIUS, IoT y seguridad con ACLs, port-security y SSH.
 
-![Topología completa](capturas/topologia.png)
+![Topología completa](topologia.png)
 
 ## Qué incluye
 
