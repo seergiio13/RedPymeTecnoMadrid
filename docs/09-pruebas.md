@@ -44,22 +44,22 @@ Cada función de la red tiene una prueba que demuestra que funciona. Las de bloq
 
 PC-ADMIN1 recibe por DHCP la primera IP de su pool, 192.168.10.10, con la puerta de enlace de su subinterfaz, 192.168.10.254. Demuestra que el relay `ip helper-address` funciona, porque el servidor está en otra VLAN.
 
-![DHCP](../capturas/dhcp.png)
+![DHCP](../dhcp.png)
 
 ### 4. Tabla de rutas de R-TECNO con OSPF
 
 R-TECNO conoce las redes de Toledo, 192.168.60.0 y 192.168.70.0, marcadas con **O** de OSPF y aprendidas a través de 10.0.0.2. Además tiene la ruta por defecto **S\*** hacia el proveedor, 200.0.0.2.
 
-![OSPF](../capturas/ospf.png)
+![OSPF](../ospf.png)
 
 ### 10. Salida a Internet con NAT
 
 Desde un PC de Madrid se abre www.internet.com, que está en SRV-INTERNET, 100.100.100.10. El nombre se resuelve con el DNS interno y la conexión sale traducida a la IP pública 200.0.0.1.
 
-![Internet](../capturas/internet.png)
+![Internet](../internet.png)
 
 ### 20. CPD con la tarjeta de IT en el lector
 
 La tarjeta TARJETA-IT, con ID 1001, está sobre el lector. La regla «abrir» del servidor IoT desbloquea la puerta y enciende la cámara.
 
-![CPD](../capturas/cpd.png)
+![CPD](../cpd.png)
