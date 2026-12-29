@@ -1,0 +1,118 @@
+!
+version 15.1
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+service password-encryption
+!
+hostname R-TECNO
+!
+enable secret 5 <oculto>
+!
+ip cef
+no ipv6 cef
+!
+username admin secret 5 <oculto>
+!
+license udi pid CISCO2911/K9 sn <oculto>
+!
+ip ssh version 2
+ip domain-name tecnomadrid.es
+!
+spanning-tree mode pvst
+!
+interface GigabitEthernet0/0
+ no ip address
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/0.10
+ encapsulation dot1Q 10
+ ip address 192.168.10.254 255.255.255.0
+ ip helper-address 192.168.40.2
+ ip nat inside
+!
+interface GigabitEthernet0/0.20
+ encapsulation dot1Q 20
+ ip address 192.168.20.254 255.255.255.0
+ ip helper-address 192.168.40.2
+ ip nat inside
+ ip access-group VENTAS-SIN-IT in
+!
+interface GigabitEthernet0/0.30
+ encapsulation dot1Q 30
+ ip address 192.168.30.254 255.255.255.0
+ ip helper-address 192.168.40.2
+ ip nat inside
+!
+interface GigabitEthernet0/0.40
+ encapsulation dot1Q 40
+ ip address 192.168.40.254 255.255.255.0
+ ip nat inside
+!
+interface GigabitEthernet0/0.50
+ encapsulation dot1Q 50
+ ip address 192.168.50.254 255.255.255.0
+ ip helper-address 192.168.40.2
+ ip nat inside
+ ip access-group WIFI-LIMITADA in
+!
+interface GigabitEthernet0/0.99
+ encapsulation dot1Q 99
+ ip address 192.168.99.254 255.255.255.0
+ ip helper-address 192.168.40.2
+!
+interface GigabitEthernet0/1
+ ip address 10.0.0.1 255.255.255.252
+ ip nat inside
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/2
+ ip address 200.0.0.1 255.255.255.252
+ ip nat outside
+ duplex auto
+ speed auto
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+router ospf 1
+ router-id 1.1.1.1
+ log-adjacency-changes
+ network 10.0.0.0 0.0.0.3 area 0
+ network 192.168.0.0 0.0.255.255 area 0
+ default-information originate
+!
+ip nat inside source list 1 interface GigabitEthernet0/2 overload
+ip classless
+ip route 0.0.0.0 0.0.0.0 200.0.0.2 
+!
+ip flow-export version 9
+!
+ip access-list extended VENTAS-SIN-IT
+ deny ip 192.168.20.0 0.0.0.255 192.168.30.0 0.0.0.255
+ permit ip any any
+ip access-list extended WIFI-LIMITADA
+ permit udp any any eq bootps
+ permit udp 192.168.50.0 0.0.0.255 host 192.168.40.2 eq domain
+ permit tcp 192.168.50.0 0.0.0.255 host 192.168.40.3 eq www
+ permit tcp 192.168.50.0 0.0.0.255 host 192.168.40.3 eq smtp
+ permit tcp 192.168.50.0 0.0.0.255 host 192.168.40.3 eq pop3
+ deny ip 192.168.50.0 0.0.0.255 192.168.0.0 0.0.255.255
+ permit ip any any
+access-list 10 permit 192.168.30.0 0.0.0.255
+access-list 1 permit 192.168.0.0 0.0.255.255
+!
+banner motd #Acceso solo para el personal autorizado#
+!
+line con 0
+!
+line aux 0
+!
+line vty 0 4
+ access-class 10 in
+ login local
+ transport input ssh
+!
+end
