@@ -21,6 +21,8 @@
 
 ```
 ip access-list extended VENTAS-SIN-IT
+ permit icmp 192.168.20.0 0.0.0.255 192.168.30.0 0.0.0.255 echo-reply
+ permit tcp 192.168.20.0 0.0.0.255 192.168.30.0 0.0.0.255 established
  deny ip 192.168.20.0 0.0.0.255 192.168.30.0 0.0.0.255
  permit ip any any
 !
@@ -30,10 +32,18 @@ interface GigabitEthernet0/0.20
 
 | Línea | Efecto |
 | --- | --- |
-| `deny ... 192.168.20.0 ... 192.168.30.0` | Bloquea todo lo que va de Ventas a IT |
+| `permit icmp ... echo-reply` | Deja pasar las respuestas de Ventas a los ping que hace IT |
+| `permit tcp ... established` | Deja pasar las respuestas de las conexiones TCP que abre IT hacia Ventas |
+| `deny ... 192.168.20.0 ... 192.168.30.0` | Bloquea todo lo demás que va de Ventas a IT |
 | `permit ip any any` | Todo lo demás pasa, servidores, Administración, Toledo e Internet |
 
 Se aplica **de entrada en la subinterfaz de Ventas**, lo más cerca posible del origen, para que el tráfico bloqueado no llegue a recorrer el router.
+
+### Corrección: IT no podía llegar a Ventas
+
+En la primera versión la ACL solo tenía el `deny` y el `permit ip any any`. Al probar un ping de PC-IT1 a PC-VEN1 salió *Request timed out* en los 4 paquetes. El ping llegaba a Ventas, pero la respuesta salía de la red 192.168.20.0 hacia la 192.168.30.0 y el `deny` la descartaba. En la práctica el bloqueo funcionaba en los dos sentidos.
+
+Para que solo se bloquee lo que **empieza** en Ventas se añadieron las dos líneas `permit` antes del `deny`. La primera deja pasar los `echo-reply` del ping. La segunda, con `established`, deja pasar los segmentos TCP que llevan el bit ACK, que son las respuestas a conexiones abiertas desde IT. Una conexión nueva desde Ventas lleva solo SYN, así que sigue bloqueada. La prueba 28 de [09 Pruebas](09-pruebas.md) muestra el antes y el después.
 
 ## ACL WIFI-LIMITADA
 
