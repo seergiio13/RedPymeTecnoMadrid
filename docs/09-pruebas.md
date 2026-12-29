@@ -39,8 +39,9 @@ Todas las pruebas se hicieron en Packet Tracer 9.0.1 con el proyecto tal y como 
 | 25 | VLANs | `show vlan brief` | SW-PLANTA1 | Puertos en las VLANs 20, 30, 50 y 999 | ✅ [Captura 25](#25-vlans-de-sw-planta1) |
 | 26 | Troncales | `show interfaces trunk` | SW-CORE | Gi0/1 y Gi0/2 en troncal | ✅ [Captura 26](#26-troncales-de-sw-core) |
 | 27 | Port-security | `show mac address-table` | SW-PLANTA1 | Las MAC de los 4 puertos de usuario aprendidas como STATIC | ✅ [Captura 27](#27-port-security-con-mac-sticky) |
+| 28 | ACL Ventas e IT en sentido contrario | `ping 192.168.20.10` | PC-IT1 | Responde, IT sí puede llegar a Ventas | ✅ [Captura 28](#28-it-sí-llega-a-ventas-fallo-encontrado-y-corregido) |
 
-**Resultado:** 25 pruebas con captura, 1 comprobada de forma indirecta y 1 pendiente. Ninguna prueba ha dado un resultado distinto del esperado.
+**Resultado:** 26 pruebas con captura, 1 comprobada de forma indirecta y 1 pendiente. La prueba 28 encontró un fallo en la ACL VENTAS-SIN-IT, que ya está corregido en el proyecto. Las demás dieron el resultado esperado a la primera.
 
 ## Capturas
 
@@ -183,3 +184,17 @@ Gi0/1 y Gi0/2 están en modo troncal 802.1Q y llevan las VLANs 1, 10, 20, 30, 40
 `show port-security` no está disponible en modo usuario, así que se comprobó con `show mac address-table`. Las MAC de los puertos de usuario Fa0/1, Fa0/2, Fa0/5 y Fa0/6 aparecen como **STATIC** y no como DYNAMIC. Así es como se ven las direcciones aprendidas con `switchport port-security mac-address sticky`: el switch las ha fijado al puerto.
 
 ![MAC sticky](../capturas/27_mac_sticky.png)
+
+### 28. IT sí llega a Ventas: fallo encontrado y corregido
+
+La ACL VENTAS-SIN-IT tiene que impedir que Ventas abra conexiones hacia IT, pero IT sí debe poder llegar a Ventas, por ejemplo para dar soporte. En la primera versión el ping de PC-IT1 a PC-VEN1 fallaba con *Request timed out*: la petición llegaba, pero el router descartaba la respuesta de Ventas porque iba de la red 192.168.20.0 a la 192.168.30.0.
+
+![IT a Ventas antes del arreglo](../capturas/28_it_a_ventas_antes.png)
+
+Se añadieron a la ACL una línea para los `echo-reply` y otra con `established` para las respuestas TCP. Están explicadas en [08 Seguridad](08-seguridad.md#corrección-it-no-podía-llegar-a-ventas). Con el cambio, IT ya recibe respuesta de Ventas:
+
+![IT a Ventas después del arreglo](../capturas/28_it_a_ventas_despues.png)
+
+Y el bloqueo en el sentido que importa se mantiene, porque PC-VEN1 sigue sin llegar a PC-IT1:
+
+![Ventas a IT sigue bloqueado](../capturas/28_ventas_a_it_sigue_bloqueado.png)
